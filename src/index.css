@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased;
+}
+
+/* Subtle copper-themed scrollbar accent */
+::selection {
+  @apply bg-amber-200 text-amber-900;
+}
