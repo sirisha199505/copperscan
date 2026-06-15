@@ -18,6 +18,7 @@ export default function CalibrationCanvas({
   referencePoints,
   wirePoints,
   loopMode = false,
+  straightWire = false,
   step = 'reference',
   onReferenceLine,
   onWirePath,
@@ -35,8 +36,9 @@ export default function CalibrationCanvas({
   const lineStart = useRef(null)
   const stroke = useRef([])
 
-  const isFreehand = step === 'wire' && !loopMode
-  const isLine = step === 'reference' || (step === 'wire' && loopMode)
+  // Freehand (curved wire) vs line (reference, coil loop, or straight wire).
+  const isFreehand = step === 'wire' && !loopMode && !straightWire
+  const isLine = step === 'reference' || (step === 'wire' && (loopMode || straightWire))
 
   const measure = useCallback(() => {
     const img = imgRef.current
@@ -116,7 +118,8 @@ export default function CalibrationCanvas({
 
   function emitLine(pts) {
     if (step === 'reference') onReferenceLine?.(pts)
-    else onLoopLine?.(pts)
+    else if (loopMode) onLoopLine?.(pts)
+    else onWirePath?.(pts) // straight wire = a 2-point path
   }
 
   function onPointerDown(e) {

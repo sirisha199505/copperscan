@@ -18,6 +18,7 @@ export default function ScanWire() {
   const [previewUrl, setPreviewUrl] = useState('')
 
   const [mode, setMode] = useState('trace') // 'trace' | 'coil'
+  const [wireMode, setWireMode] = useState('straight') // 'straight' | 'curved' (trace only)
   const [reference, setReference] = useState(REFERENCES[0])
   const [sizeCm, setSizeCm] = useState(String(REFERENCES[0].sizeCm))
 
@@ -56,6 +57,13 @@ export default function ScanWire() {
     if (next === mode) return
     setMode(next)
     setWirePoints([]) // the second point-set means different things per mode
+    setSaved(false)
+  }
+
+  function switchWireMode(next) {
+    if (next === wireMode) return
+    setWireMode(next)
+    setWirePoints([]) // straight (2 ends) vs curved (freehand) differ
     setSaved(false)
   }
 
@@ -135,7 +143,9 @@ export default function ScanWire() {
 
   const wireInstruction = isCoil
     ? 'Drag a line across ONE loop of the coil — the dashed circle should match a single loop. Then set the number of turns below.'
-    : 'Drag along the wire from one end to the other to draw its path. The total length updates live.'
+    : wireMode === 'straight'
+      ? 'Drag from one end of the wire to the other — it measures the straight-line distance.'
+      : 'Drag along the wire following its curve. The full length updates live.'
 
   const INSTRUCTION = {
     reference: {
@@ -165,7 +175,7 @@ export default function ScanWire() {
           </p>
         </div>
         {file && (
-          <Button variant="ghost" onClick={startOver}>
+          <Button variant="primary" onClick={startOver}>
             New scan
           </Button>
         )}
@@ -215,6 +225,34 @@ export default function ScanWire() {
               </span>
             </div>
 
+            {!isCoil && (
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium text-slate-500">Wire shape:</span>
+                <div className="inline-flex rounded-lg bg-slate-100 p-1">
+                  <button
+                    type="button"
+                    onClick={() => switchWireMode('straight')}
+                    className={[
+                      'rounded-md px-3 py-1.5 text-xs font-semibold transition',
+                      wireMode === 'straight' ? 'bg-white text-amber-700 shadow' : 'text-slate-500',
+                    ].join(' ')}
+                  >
+                    Straight
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => switchWireMode('curved')}
+                    className={[
+                      'rounded-md px-3 py-1.5 text-xs font-semibold transition',
+                      wireMode === 'curved' ? 'bg-white text-amber-700 shadow' : 'text-slate-500',
+                    ].join(' ')}
+                  >
+                    Curved
+                  </button>
+                </div>
+              </div>
+            )}
+
             {!isCoil && !coilHintDismissed && (
               <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                 <span aria-hidden className="mt-0.5">💡</span>
@@ -246,6 +284,7 @@ export default function ScanWire() {
               referencePoints={referencePoints}
               wirePoints={wirePoints}
               loopMode={isCoil}
+              straightWire={!isCoil && wireMode === 'straight'}
               step={step}
               onReferenceLine={handleReferenceLine}
               onWirePath={handleWirePath}

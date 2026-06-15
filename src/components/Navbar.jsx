@@ -48,12 +48,6 @@ export default function Navbar() {
               {l.label}
             </NavLink>
           ))}
-          <Link
-            to="/scan"
-            className="ml-2 inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-700"
-          >
-            <span aria-hidden>＋</span> New scan
-          </Link>
         </div>
 
         {/* Mobile toggle */}
